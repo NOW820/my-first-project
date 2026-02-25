@@ -229,6 +229,30 @@
             font-size: 48px;
             margin-bottom: 12px;
         }
+
+        /* 编辑输入框 */
+        .edit-input {
+            flex: 1;
+            padding: 6px 10px;
+            border: 2px solid #e94560;
+            border-radius: 6px;
+            background-color: #0f0f1a;
+            color: #fff;
+            font-size: 16px;
+            font-family: "Microsoft YaHei", sans-serif;
+            outline: none;
+        }
+
+        .todo-text {
+            cursor: pointer;
+        }
+
+        .todo-text:hover {
+            text-decoration: underline;
+            text-decoration-style: dashed;
+            text-underline-offset: 4px;
+            text-decoration-color: #555;
+        }
     </style>
 </head>
 
@@ -374,11 +398,12 @@
                     // 如果已完成，加上 "done" 类名
 
                     // 设置 li 里面的 HTML 内容
+                    // ondblclick = 双击时触发 editTodo 函数
                     li.innerHTML =
                         '<div class="checkbox" onclick="toggleDone(' + i + ')">' +
                         (todo.done ? "✓" : "") +
                         '</div>' +
-                        '<span class="todo-text">' + todo.text + '</span>' +
+                        '<span class="todo-text" ondblclick="editTodo(' + i + ')">' + todo.text + '</span>' +
                         '<button class="delete-btn" onclick="deleteTodo(' + i + ')">✕</button>';
 
                     list.appendChild(li);
@@ -414,6 +439,58 @@
             document.getElementById("total-count").textContent = total;
             document.getElementById("done-count").textContent = done;
             document.getElementById("remaining-count").textContent = remaining;
+        }
+
+
+        // ==========================================
+        // ✏️ 双击编辑待办内容
+        // ==========================================
+        function editTodo(index) {
+            var list = document.getElementById("todo-list");
+            var items = list.querySelectorAll(".todo-item");
+            var item = items[index];
+            var textSpan = item.querySelector(".todo-text");
+
+            // 把文字替换成输入框
+            var input = document.createElement("input");
+            input.type = "text";
+            input.className = "edit-input";
+            input.value = todoList[index].text;
+            textSpan.replaceWith(input);
+            // replaceWith = 用新元素替换旧元素
+
+            // 自动聚焦并选中文字
+            input.focus();
+            input.select();
+
+            // 保存编辑的函数
+            function saveEdit() {
+                var newText = input.value.trim();
+                if (newText !== "") {
+                    todoList[index].text = newText;
+                }
+                // 不管是否修改，都重新渲染列表
+                renderList();
+            }
+
+            // 按回车保存
+            input.addEventListener("keypress", function (event) {
+                if (event.key === "Enter") {
+                    saveEdit();
+                }
+            });
+
+            // 按 Esc 取消编辑
+            input.addEventListener("keydown", function (event) {
+                if (event.key === "Escape") {
+                    renderList();  // 不保存，直接恢复原样
+                }
+            });
+
+            // 点击输入框外面也保存
+            input.addEventListener("blur", function () {
+                saveEdit();
+            });
         }
 
 
