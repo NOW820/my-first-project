@@ -86,6 +86,7 @@
             align-items: center;
             gap: 8px;
             margin-bottom: 24px;
+            position: relative;
         }
 
         .date-row label {
@@ -94,21 +95,148 @@
             white-space: nowrap;
         }
 
-        .date-row input[type="date"] {
+        /* 日期按钮 */
+        .date-btn {
             flex: 1;
             padding: 8px 12px;
             border: 2px solid #222;
             border-radius: 8px;
             background-color: #1a1a2e;
-            color: #fff;
+            color: #888;
             font-size: 14px;
             font-family: "Microsoft YaHei", sans-serif;
-            outline: none;
+            cursor: pointer;
+            text-align: left;
             transition: border-color 0.3s;
         }
 
-        .date-row input[type="date"]:focus {
+        .date-btn:hover {
             border-color: #e94560;
+        }
+
+        .date-btn.has-date {
+            color: #fff;
+        }
+
+        /* 清除日期按钮 */
+        .clear-date-btn {
+            background: none;
+            border: none;
+            color: #555;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .clear-date-btn:hover {
+            color: #e94560;
+        }
+
+        /* ===== 日历面板 ===== */
+        .calendar-panel {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            margin-top: 4px;
+            background-color: #16213e;
+            border: 2px solid #222;
+            border-radius: 12px;
+            padding: 16px;
+            z-index: 100;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        .calendar-panel.open {
+            display: block;
+        }
+
+        /* 日历头部：月份导航 */
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .cal-header span {
+            font-size: 16px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .cal-nav {
+            background: none;
+            border: none;
+            color: #e94560;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 4px 10px;
+            border-radius: 6px;
+            transition: background-color 0.2s;
+        }
+
+        .cal-nav:hover {
+            background-color: rgba(233, 69, 96, 0.15);
+        }
+
+        /* 星期标题 */
+        .cal-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            margin-bottom: 4px;
+        }
+
+        .cal-weekdays span {
+            font-size: 12px;
+            color: #666;
+            padding: 4px;
+        }
+
+        /* 日期网格 */
+        .cal-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+        }
+
+        .cal-day {
+            text-align: center;
+            padding: 8px 4px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #aaa;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+        }
+
+        .cal-day:hover {
+            background-color: rgba(233, 69, 96, 0.2);
+            color: #fff;
+        }
+
+        .cal-day.today {
+            border: 1px solid #e94560;
+            color: #e94560;
+            font-weight: bold;
+        }
+
+        .cal-day.selected {
+            background-color: #e94560;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .cal-day.other-month {
+            color: #333;
+        }
+
+        .cal-day.other-month:hover {
+            color: #666;
         }
 
         /* 输入框样式 */
@@ -363,7 +491,20 @@
         <!-- 日期选择（可选） -->
         <div class="date-row">
             <label>📅 截止日期（可选）：</label>
-            <input type="date" id="date-input">
+            <button class="date-btn" id="date-btn" onclick="toggleCalendar()">点击选择日期...</button>
+            <button class="clear-date-btn" id="clear-date-btn" onclick="clearDate()" style="display:none;">✕</button>
+            <!-- 日历面板 -->
+            <div class="calendar-panel" id="calendar-panel">
+                <div class="cal-header">
+                    <button class="cal-nav" onclick="changeMonth(-1)">❮</button>
+                    <span id="cal-month-label"></span>
+                    <button class="cal-nav" onclick="changeMonth(1)">❯</button>
+                </div>
+                <div class="cal-weekdays">
+                    <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+                </div>
+                <div class="cal-days" id="cal-days"></div>
+            </div>
         </div>
 
         <!-- 待办列表（JavaScript 会在这里动态添加内容） -->
@@ -412,22 +553,21 @@
             }
 
             // 第 3 步：获取截止日期（可能为空）
-            var dateInput = document.getElementById("date-input");
-            var dueDate = dateInput.value;  // 格式："2026-03-01" 或 ""
+            var dueDate = selectedDate;  // 从日历组件获取
 
             // 第 4 步：创建一个新的待办对象，加到数组里
             var newTodo = {
-                text: text,      // 待办内容
-                done: false,     // 初始未完成
-                dueDate: dueDate // 截止日期（可能为空字符串）
+                text: text,
+                done: false,
+                dueDate: dueDate
             };
             todoList.push(newTodo);
 
-            // 第 5 步：清空输入框，方便继续输入
+            // 第 5 步：清空输入框和日期
             input.value = "";
-            dateInput.value = "";
+            clearDate();
 
-            // 第 6 步：重新渲染（显示）列表
+            // 第 6 步：重新渲染列表
             renderList();
         }
 
@@ -655,6 +795,141 @@
         // ==========================================
         // 这一行让页面打开时就把 localStorage 里的数据渲染出来
         renderList();
+
+
+        // ==========================================
+        // 📅 自定义日历组件
+        // ==========================================
+        var selectedDate = "";           // 当前选中的日期，格式 "2026-03-01"
+        var calYear = new Date().getFullYear();   // 日历显示的年
+        var calMonth = new Date().getMonth();     // 日历显示的月（0-11）
+
+        // 打开/关闭日历
+        function toggleCalendar() {
+            var panel = document.getElementById("calendar-panel");
+            if (panel.classList.contains("open")) {
+                panel.classList.remove("open");
+            } else {
+                renderCalendar();
+                panel.classList.add("open");
+            }
+        }
+
+        // 切换月份（dir = -1 上一月，1 下一月）
+        function changeMonth(dir) {
+            calMonth += dir;
+            if (calMonth < 0) {
+                calMonth = 11;
+                calYear--;
+            } else if (calMonth > 11) {
+                calMonth = 0;
+                calYear++;
+            }
+            renderCalendar();
+        }
+
+        // 渲染日历
+        function renderCalendar() {
+            var monthNames = ["1月", "2月", "3月", "4月", "5月", "6月",
+                "7月", "8月", "9月", "10月", "11月", "12月"];
+            document.getElementById("cal-month-label").textContent =
+                calYear + "年 " + monthNames[calMonth];
+
+            var daysContainer = document.getElementById("cal-days");
+            daysContainer.innerHTML = "";
+
+            // 这个月第一天是星期几？
+            var firstDay = new Date(calYear, calMonth, 1).getDay();
+            // 这个月有多少天？
+            var daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+            // 上个月有多少天？
+            var daysInPrevMonth = new Date(calYear, calMonth, 0).getDate();
+
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            // 填充上月剩余的天数
+            for (var i = firstDay - 1; i >= 0; i--) {
+                var btn = document.createElement("button");
+                btn.className = "cal-day other-month";
+                btn.textContent = daysInPrevMonth - i;
+                daysContainer.appendChild(btn);
+            }
+
+            // 填充本月的天数
+            for (var d = 1; d <= daysInMonth; d++) {
+                var btn = document.createElement("button");
+                btn.className = "cal-day";
+                btn.textContent = d;
+
+                // 检查是否是今天
+                var thisDate = new Date(calYear, calMonth, d);
+                if (thisDate.getTime() === today.getTime()) {
+                    btn.classList.add("today");
+                }
+
+                // 检查是否是已选中的日期
+                var dateStr = formatDate(calYear, calMonth + 1, d);
+                if (dateStr === selectedDate) {
+                    btn.classList.add("selected");
+                }
+
+                // 点击选择日期
+                btn.onclick = (function (year, month, day) {
+                    return function () {
+                        selectDate(year, month, day);
+                    };
+                })(calYear, calMonth + 1, d);
+
+                daysContainer.appendChild(btn);
+            }
+
+            // 填充下月的天数（补满42格 = 6行）
+            var totalCells = firstDay + daysInMonth;
+            var remaining = (totalCells <= 35) ? 35 - totalCells : 42 - totalCells;
+            for (var r = 1; r <= remaining; r++) {
+                var btn = document.createElement("button");
+                btn.className = "cal-day other-month";
+                btn.textContent = r;
+                daysContainer.appendChild(btn);
+            }
+        }
+
+        // 选择日期
+        function selectDate(year, month, day) {
+            selectedDate = formatDate(year, month, day);
+            var dateBtn = document.getElementById("date-btn");
+            dateBtn.textContent = year + "年" + month + "月" + day + "日";
+            dateBtn.classList.add("has-date");
+            document.getElementById("clear-date-btn").style.display = "inline";
+            document.getElementById("calendar-panel").classList.remove("open");
+        }
+
+        // 清除日期
+        function clearDate() {
+            selectedDate = "";
+            var dateBtn = document.getElementById("date-btn");
+            dateBtn.textContent = "点击选择日期...";
+            dateBtn.classList.remove("has-date");
+            document.getElementById("clear-date-btn").style.display = "none";
+        }
+
+        // 格式化日期为 "2026-03-01" 格式
+        function formatDate(year, month, day) {
+            var m = month < 10 ? "0" + month : "" + month;
+            var d = day < 10 ? "0" + day : "" + day;
+            return year + "-" + m + "-" + d;
+        }
+
+        // 点击日历外面时关闭日历
+        document.addEventListener("click", function (event) {
+            var panel = document.getElementById("calendar-panel");
+            var dateRow = document.querySelector(".date-row");
+            // 如果点击的不是日期行内的元素，就关闭日历
+            if (!dateRow.contains(event.target)) {
+                panel.classList.remove("open");
+            }
+        });
 
     </script>
 
