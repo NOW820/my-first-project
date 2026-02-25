@@ -77,7 +77,38 @@
         .input-area {
             display: flex;
             gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        /* 日期选择行 */
+        .date-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
             margin-bottom: 24px;
+        }
+
+        .date-row label {
+            color: #666;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .date-row input[type="date"] {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #222;
+            border-radius: 8px;
+            background-color: #1a1a2e;
+            color: #fff;
+            font-size: 14px;
+            font-family: "Microsoft YaHei", sans-serif;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .date-row input[type="date"]:focus {
+            border-color: #e94560;
         }
 
         /* 输入框样式 */
@@ -253,6 +284,48 @@
             text-underline-offset: 4px;
             text-decoration-color: #555;
         }
+
+        /* ===== 截止日期标签 ===== */
+        .todo-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .due-date {
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .due-date.safe {
+            color: #4caf50;
+            /* 绿色：还有时间 */
+        }
+
+        .due-date.soon {
+            color: #ff9800;
+            /* 橙色：快到了（3天内） */
+        }
+
+        .due-date.overdue {
+            color: #e94560;
+            /* 红色：已过期！ */
+            font-weight: bold;
+        }
+
+        /* 过期的待办项加红色边框 */
+        .todo-item.overdue {
+            border-left-color: #e94560;
+            background-color: #1e1525;
+        }
+
+        /* 即将到期闪烁动画 */
+        .todo-item.soon {
+            border-left-color: #ff9800;
+        }
     </style>
 </head>
 
@@ -286,6 +359,11 @@
         <div class="input-area">
             <input type="text" id="todo-input" placeholder="输入新的待办事项...">
             <button class="add-btn" onclick="addTodo()">＋</button>
+        </div>
+        <!-- 日期选择（可选） -->
+        <div class="date-row">
+            <label>📅 截止日期（可选）：</label>
+            <input type="date" id="date-input">
         </div>
 
         <!-- 待办列表（JavaScript 会在这里动态添加内容） -->
@@ -333,18 +411,23 @@
                 return;  // return = 停止执行，不往下走了
             }
 
-            // 第 3 步：创建一个新的待办对象，加到数组里
+            // 第 3 步：获取截止日期（可能为空）
+            var dateInput = document.getElementById("date-input");
+            var dueDate = dateInput.value;  // 格式："2026-03-01" 或 ""
+
+            // 第 4 步：创建一个新的待办对象，加到数组里
             var newTodo = {
                 text: text,      // 待办内容
-                done: false      // 初始未完成
+                done: false,     // 初始未完成
+                dueDate: dueDate // 截止日期（可能为空字符串）
             };
             todoList.push(newTodo);
-            // .push() = 往数组末尾添加一个元素
 
-            // 第 4 步：清空输入框，方便继续输入
+            // 第 5 步：清空输入框，方便继续输入
             input.value = "";
+            dateInput.value = "";
 
-            // 第 5 步：重新渲染（显示）列表
+            // 第 6 步：重新渲染（显示）列表
             renderList();
         }
 
@@ -394,20 +477,36 @@
 
                     // 创建一个 <li> 元素
                     var li = document.createElement("li");
-                    li.className = "todo-item" + (todo.done ? " done" : "");
-                    // 如果已完成，加上 "done" 类名
+                    var itemClass = "todo-item";
+                    if (todo.done) itemClass += " done";
+
+                    // 计算截止日期状态
+                    var dueDateHTML = "";
+                    var dateStatus = getDueStatus(todo.dueDate);
+                    if (!todo.done && dateStatus.status === "overdue") itemClass += " overdue";
+                    if (!todo.done && dateStatus.status === "soon") itemClass += " soon";
+
+                    li.className = itemClass;
+
+                    // 如果有截止日期，生成日期标签
+                    if (todo.dueDate) {
+                        dueDateHTML = '<div class="due-date ' + dateStatus.status + '">' +
+                            dateStatus.icon + ' ' + dateStatus.label +
+                            '</div>';
+                    }
 
                     // 设置 li 里面的 HTML 内容
-                    // ondblclick = 双击时触发 editTodo 函数
                     li.innerHTML =
                         '<div class="checkbox" onclick="toggleDone(' + i + ')">' +
                         (todo.done ? "✓" : "") +
                         '</div>' +
+                        '<div class="todo-content">' +
                         '<span class="todo-text" ondblclick="editTodo(' + i + ')">' + todo.text + '</span>' +
+                        dueDateHTML +
+                        '</div>' +
                         '<button class="delete-btn" onclick="deleteTodo(' + i + ')">✕</button>';
 
                     list.appendChild(li);
-                    // .appendChild() = 把新元素添加到列表里
                 }
             }
 
@@ -427,7 +526,6 @@
             var total = todoList.length;
             var done = 0;
 
-            // 统计已完成的数量
             for (var i = 0; i < todoList.length; i++) {
                 if (todoList[i].done) {
                     done = done + 1;
@@ -439,6 +537,53 @@
             document.getElementById("total-count").textContent = total;
             document.getElementById("done-count").textContent = done;
             document.getElementById("remaining-count").textContent = remaining;
+        }
+
+
+        // ==========================================
+        // 📅 计算截止日期状态
+        // ==========================================
+        // 返回一个对象：{ status, label, icon }
+        function getDueStatus(dueDate) {
+            if (!dueDate) return { status: "", label: "", icon: "" };
+
+            // 获取今天的日期（只要年月日，去掉时分秒）
+            var today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            var due = new Date(dueDate + "T00:00:00");
+            // 计算相差天数
+            var diff = Math.ceil((due - today) / (1000 * 60 * 60 * 24));
+            // 1000毫秒 * 60秒 * 60分 * 24小时 = 一天的毫秒数
+
+            if (diff < 0) {
+                return {
+                    status: "overdue",
+                    label: "已过期 " + Math.abs(diff) + " 天",
+                    icon: "🔴"
+                };
+            } else if (diff === 0) {
+                return {
+                    status: "overdue",
+                    label: "今天到期！",
+                    icon: "🔴"
+                };
+            } else if (diff <= 3) {
+                return {
+                    status: "soon",
+                    label: "还剩 " + diff + " 天",
+                    icon: "🟡"
+                };
+            } else {
+                // 格式化日期显示
+                var month = due.getMonth() + 1;  // 月份从0开始，要+1
+                var day = due.getDate();
+                return {
+                    status: "safe",
+                    label: month + "月" + day + "日到期",
+                    icon: "🟢"
+                };
+            }
         }
 
 
