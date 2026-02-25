@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>我的第一个网页</title>
+    <style>
+        body {
+            background-color: #1a1a2e;
+            color: #ffffff;
+            font-family: "Microsoft YaHei", sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background-color: #16213e;
+            padding: 40px 60px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #e94560;
+            font-size: 36px;
+            margin-bottom: 16px;
+        }
+
+        p {
+            color: #a8a8b3;
+            font-size: 18px;
+            line-height: 1.8;
+        }
+
+        .divider {
+            height: 3px;
+            background: linear-gradient(to right, #e94560, #0f3460, #533483);
+            border: none;
+            margin: 20px 0;
+            border-radius: 2px;
+        }
+
+        .footer {
+            color: #533483;
+            font-size: 14px;
+            margin-top: 24px;
+        }
+
+        /* ===== 新增：按钮的样式 ===== */
+        .buttons {
+            display: flex;
+            /* 按钮横排 */
+            gap: 12px;
+            /* 按钮之间的间距 */
+            justify-content: center;
+            /* 居中 */
+            margin-top: 24px;
+            /* 上方间距 */
+            flex-wrap: wrap;
+            /* 放不下就换行 */
+        }
+
+        button {
+            padding: 12px 24px;
+            /* 按钮内边距 */
+            border: none;
+            /* 去掉边框 */
+            border-radius: 8px;
+            /* 圆角 */
+            font-size: 16px;
+            /* 字号 */
+            font-family: "Microsoft YaHei", sans-serif;
+            cursor: pointer;
+            /* 鼠标变成手指 */
+            transition: transform 0.2s, box-shadow 0.2s;
+            /* 过渡动画（变化时更平滑）*/
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            /* 鼠标悬停时往上浮 */
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            /* 加阴影 */
+        }
+
+        /* 三个按钮不同颜色 */
+        .btn-pink {
+            background-color: #e94560;
+            color: white;
+        }
+
+        .btn-blue {
+            background-color: #0f3460;
+            color: white;
+        }
+
+        .btn-purple {
+            background-color: #533483;
+            color: white;
+        }
+
+        /* 消息展示区域 */
+        #message-box {
+            margin-top: 20px;
+            padding: 16px;
+            border-radius: 8px;
+            background-color: #0f3460;
+            min-height: 24px;
+            font-size: 18px;
+            transition: all 0.3s;
+            /* 变化时有过渡动画 */
+        }
+
+        /* 计数器数字 */
+        #counter {
+            font-size: 48px;
+            font-weight: bold;
+            color: #e94560;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="card">
+        <h1 id="title">你好，AI编程世界！</h1>
+        <hr class="divider">
+
+        <p>这是我写的第一个网页 🎉</p>
+        <p>我今年开始学编程啦！</p>
+
+        <!-- ===== 三个互动按钮 ===== -->
+        <div class="buttons">
+            <button class="btn-pink" onclick="sayHello()">
+                👋 打个招呼
+            </button>
+            <button class="btn-blue" onclick="addCount()">
+                🔢 点击计数
+            </button>
+            <button class="btn-purple" onclick="changeColor()">
+                � 换个颜色
+            </button>
+        </div>
+
+        <!-- 计数器显示 -->
+        <div id="counter">0</div>
+
+        <!-- 消息展示区域 -->
+        <div id="message-box">👆 点击上面的按钮试试！</div>
+
+        <p class="footer">📅 2026年2月25日 · 我的编程第一天</p>
+    </div>
+
+
+    <!-- ===== JavaScript 写在 <script> 标签里 ===== -->
+    <script>
+
+        // ==========================================
+        // 🟢 功能 1：打招呼
+        // ==========================================
+        // 最简单的 JS：点击按钮 → 改变文字
+        function sayHello() {
+            // 找到 id="message-box" 的元素，改变它的内容
+            var messageBox = document.getElementById("message-box");
+            messageBox.textContent = "你好呀！欢迎来到编程世界！🥳";
+        }
+
+
+        // ==========================================
+        // 🔵 功能 2：点击计数器
+        // ==========================================
+        // 学习"变量"：用来记住一个数字
+        var count = 0;   // 定义一个变量，初始值是 0
+
+        function addCount() {
+            count = count + 1;   // 每次点击，数字加 1
+
+            // 找到 id="counter" 的元素，更新显示的数字
+            var counterDisplay = document.getElementById("counter");
+            counterDisplay.textContent = count;
+
+            // 找到消息框，显示当前次数
+            var messageBox = document.getElementById("message-box");
+            messageBox.textContent = "你已经点了 " + count + " 次！继续加油 💪";
+        }
+
+
+        // ==========================================
+        // 🟣 功能 3：随机换颜色
+        // ==========================================
+        // 学习"数组"和"随机数"
+        var colors = ["#e94560", "#00bcd4", "#4caf50", "#ff9800", "#9c27b0", "#2196f3"];
+        //             粉红        青色       绿色       橙色       紫色       蓝色
+
+        function changeColor() {
+            // 随机选一个颜色
+            var randomIndex = Math.floor(Math.random() * colors.length);
+            var newColor = colors[randomIndex];
+
+            // 改变标题的颜色
+            var title = document.getElementById("title");
+            title.style.color = newColor;
+
+            // 改变计数器数字的颜色
+            var counterDisplay = document.getElementById("counter");
+            counterDisplay.style.color = newColor;
+
+            // 显示消息
+            var messageBox = document.getElementById("message-box");
+            messageBox.textContent = "🎨 颜色变成了 " + newColor + " ！";
+            messageBox.style.borderLeft = "4px solid " + newColor;
+        }
+
+    </script>
+
+</body>
+
+</html>
