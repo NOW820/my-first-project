@@ -281,12 +281,13 @@
     <script>
 
         // ==========================================
-        // 📦 数据：用一个数组来存所有待办事项
+        // 📦 数据：从 localStorage 读取已保存的待办
         // ==========================================
-        // 数组就像一个列表，可以往里面添加和删除东西
-        var todoList = [];
-        // 每个待办事项长这样：{ text: "买牛奶", done: false }
-        // text = 待办内容，done = 是否已完成
+        // localStorage.getItem() = 从浏览器仓库里取出数据
+        // JSON.parse() = 把文字格式转回数组格式
+        var saved = localStorage.getItem("todoList");
+        var todoList = saved ? JSON.parse(saved) : [];
+        // 如果之前保存过就用保存的，否则用空数组
 
 
         // ==========================================
@@ -387,6 +388,10 @@
 
             // 更新统计数字
             updateStats();
+
+            // 💾 把最新的 todoList 保存到浏览器
+            // JSON.stringify() = 把数组转成文字，才能存入 localStorage
+            localStorage.setItem("todoList", JSON.stringify(todoList));
         }
 
 
